@@ -7,8 +7,8 @@
         <a class="nav-link <%= (path === '/opportunities' || /^\/opportunities\/\d+/.test(path)) ? 'active' : '' %>"
            href="/opportunities">Browse</a>
         <% if (user) { %>
-          <a class="nav-link <%= path === '/my-opportunities' ? 'active' : '' %>"
-             href="/my-opportunities">My Opportunities</a>
+          <a class="nav-link <%= path === '/opportunities/mine' ? 'active' : '' %>"
+             href="/opportunities/mine">My Opportunities</a>
         <% } %>
       </nav>
     </div>

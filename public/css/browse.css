@@ -32,6 +32,7 @@
 .opp-card .card-title a { color: var(--text); text-decoration: none; }
 .opp-card .card-title a:hover { color: var(--primary); }
 .opp-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.opp-card-manage-actions { display: flex; flex: 0 0 100%; align-items: center; gap: 8px; }
 .card-note { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .card-link { font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .card-link:hover { text-decoration: underline; }

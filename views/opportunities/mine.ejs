@@ -1,14 +1,15 @@
 <%- include('../partials/header') %>
+<link rel="stylesheet" href="/css/browse.css">
 <h1>My Opportunities</h1>
 <p><a class="btn" href="/opportunities/new">+ Post a new opportunity</a></p>
 
 <% if (opportunities.length === 0) { %>
   <p class="empty">You have not posted any opportunities yet.</p>
 <% } else { %>
-  <div class="card-grid">
-    <% opportunities.forEach(function (item) { %>
-      <%- include('../partials/opportunityCard', { item: item, showActions: true }) %>
+  <section class="card-grid" aria-label="My opportunities">
+    <% opportunities.forEach(function (opp) { %>
+      <%- include('../partials/opportunityCard', { opp: opp, showActions: true }) %>
     <% }) %>
-  </div>
+  </section>
 <% } %>
 <%- include('../partials/footer') %>

@@ -26,5 +26,14 @@
       Posted <%= posted %>
     </span>
     <a class="card-link" href="/opportunities/<%= opp.id %>"><%= isOpen ? 'View Details' : 'View Summary' %> &rarr;</a>
+    <% if (typeof showActions !== 'undefined' && showActions) { %>
+      <div class="opp-card-manage-actions">
+        <a class="btn btn-outline btn-sm" href="/opportunities/<%= opp.id %>/edit">Edit</a>
+        <form class="inline-form" method="POST" action="/opportunities/<%= opp.id %>/delete"
+              onsubmit="return confirm('Delete this opportunity?');">
+          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        </form>
+      </div>
+    <% } %>
   </div>
 </article>
