@@ -1,46 +1,92 @@
 <%# Shared by create (M3) and edit (M4). Locals: heading, submitLabel, formAction,
     formErrors, categories, opportunity %>
 <%- include('../partials/header') %>
-<h1><%= heading %></h1>
+<link rel="stylesheet" href="/css/opportunity-form.css">
+<%
+  const isEditing = Boolean(opportunity.id);
+  const cancelUrl = isEditing ? `/opportunities/${opportunity.id}` : '/opportunities';
+%>
 
-<% if (formErrors.length) { %>
-  <ul class="form-errors" role="alert">
-    <% formErrors.forEach(function (msg) { %><li><%= msg %></li><% }) %>
-  </ul>
-<% } %>
+<section class="opportunity-form-page <%= isEditing ? 'is-edit' : 'is-create' %>">
+  <header class="opportunity-form-header">
+    <a class="opportunity-form-back" href="<%= cancelUrl %>">&larr; <%= isEditing ? 'Back to opportunity' : 'Browse opportunities' %></a>
+    <p class="opportunity-form-eyebrow"><%= isEditing ? 'Manage opportunity' : 'Community board' %></p>
+    <h1><%= heading %></h1>
+    <p class="opportunity-form-intro"><%= isEditing
+      ? 'Keep your opportunity accurate and welcoming by updating its details below.'
+      : 'Share the details volunteers need to find and join your cause.' %></p>
+  </header>
 
-<form action="<%= formAction %>" method="POST" enctype="multipart/form-data" novalidate>
-  <label for="title">Title</label>
-  <input id="title" name="title" type="text" maxlength="120" value="<%= opportunity.title %>" required>
-
-  <label for="category_id">Category</label>
-  <select id="category_id" name="category_id" required>
-    <option value="">Choose a category</option>
-    <% categories.forEach(function (c) { %>
-      <option value="<%= c.id %>" <%= Number(opportunity.category_id) === c.id ? 'selected' : '' %>><%= c.name %></option>
-    <% }) %>
-  </select>
-
-  <label for="location">Location</label>
-  <input id="location" name="location" type="text" maxlength="150" value="<%= opportunity.location %>" required>
-
-  <label for="description">Description</label>
-  <textarea id="description" name="description" rows="6" required><%= opportunity.description %></textarea>
-
-  <label for="status">Status</label>
-  <select id="status" name="status">
-    <option value="open" <%= opportunity.status !== 'closed' ? 'selected' : '' %>>Open</option>
-    <option value="closed" <%= opportunity.status === 'closed' ? 'selected' : '' %>>Closed</option>
-  </select>
-
-  <label for="image">Image (JPEG or PNG, max 2 MB)</label>
-  <% if (opportunity.image_filename) { %>
-    <p>Current image: <img src="/uploads/<%= opportunity.image_filename %>" alt="Current image" width="120"><br>
-       <small>Choose a new file only if you want to replace it.</small></p>
+  <% if (formErrors.length) { %>
+    <ul class="form-errors" role="alert" aria-label="There were problems with your submission">
+      <% formErrors.forEach(function (msg) { %><li><%= msg %></li><% }) %>
+    </ul>
   <% } %>
-  <input id="image" name="image" type="file" accept="image/jpeg,image/png">
 
-  <button type="submit" class="btn"><%= submitLabel %></button>
-  <a href="<%= opportunity.id ? '/opportunities/' + opportunity.id : '/opportunities' %>">Cancel</a>
-</form>
+  <form class="opportunity-form opportunity-form-card form-card" action="<%= formAction %>" method="POST" enctype="multipart/form-data" novalidate>
+    <div class="opportunity-form-section-heading">
+      <div>
+        <h2>Opportunity details</h2>
+        <p>Fields marked required must be completed.</p>
+      </div>
+      <span class="opportunity-form-required"><span aria-hidden="true">*</span> Required</span>
+    </div>
+
+    <div class="opportunity-form-grid">
+      <div class="form-group opportunity-form-full">
+        <label for="title" class="form-label">Title <span aria-hidden="true">*</span></label>
+        <input class="form-control" id="title" name="title" type="text" maxlength="120" value="<%= opportunity.title %>" required>
+        <p class="field-hint">Use a clear title that tells volunteers what the opportunity is about.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="category_id" class="form-label">Category <span aria-hidden="true">*</span></label>
+        <select class="form-control" id="category_id" name="category_id" required>
+          <option value="">Choose a category</option>
+          <% categories.forEach(function (c) { %>
+            <option value="<%= c.id %>" <%= Number(opportunity.category_id) === c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="location" class="form-label">Location <span aria-hidden="true">*</span></label>
+        <input class="form-control" id="location" name="location" type="text" maxlength="150" value="<%= opportunity.location %>" required>
+        <p class="field-hint">Add a city, neighborhood, or online location.</p>
+      </div>
+
+      <div class="form-group opportunity-form-full">
+        <label for="description" class="form-label">Description <span aria-hidden="true">*</span></label>
+        <textarea class="form-control" id="description" name="description" rows="6" required><%= opportunity.description %></textarea>
+        <p class="field-hint">Describe the work, who it helps, and what volunteers can expect.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="status" class="form-label">Status</label>
+        <select class="form-control" id="status" name="status">
+          <option value="open" <%= opportunity.status !== 'closed' ? 'selected' : '' %>>Open</option>
+          <option value="closed" <%= opportunity.status === 'closed' ? 'selected' : '' %>>Closed</option>
+        </select>
+        <p class="field-hint">Closed opportunities stay visible but are no longer accepting volunteers.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="image" class="form-label">Cover image <span class="opportunity-form-optional">Optional</span></label>
+        <% if (opportunity.image_filename) { %>
+          <div class="opportunity-form-current-image">
+            <img src="/uploads/<%= opportunity.image_filename %>" alt="Current opportunity cover">
+            <p><strong>Current image</strong><br><span>Choose a new file only if you want to replace it.</span></p>
+          </div>
+        <% } %>
+        <input class="form-control opportunity-form-file" id="image" name="image" type="file" accept="image/jpeg,image/png">
+        <p class="field-hint">JPEG or PNG, up to 2 MB.</p>
+      </div>
+    </div>
+
+    <div class="form-actions opportunity-form-actions">
+      <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
+      <a class="btn btn-secondary" href="<%= cancelUrl %>">Cancel</a>
+    </div>
+  </form>
+</section>
 <%- include('../partials/footer') %>
