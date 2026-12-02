@@ -13,7 +13,7 @@ A full-stack Express, EJS, and MySQL website for browsing, posting, editing, and
 ## Team Responsibilities
 
 | Member | What they build end to end |
-| --- | --- | --- |
+| --- | --- |
 | Diep Thavy: Accounts | Register with duplicate checks and bcrypt password hashing; log in; log out; maintain the session user; provide login and registration views; validate account input; and create the demo account |
 | Keatha Mesa: Browse and View | List and detail pages; 404 handling for missing records; keyword search across title, description, and location; category filtering; opportunity cards, search form, empty-result messages, placeholder images, and ID validation |
 | Khon Davy: Create and Upload | Create route and SQL insert; opportunity validation; form view and validation errors; JPEG/PNG image uploads through Multer; the 2 MB limit; and generated image filenames |
