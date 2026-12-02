@@ -1,7 +1,11 @@
 <%# One card in the browse grid. Needs: opp (a row from the list query). %>
 <%
   const isOpen = opp.status === 'open';
-  const img = opp.image_filename ? '/uploads/' + opp.image_filename : '/images/placeholder.svg';
+  const img = opp.image_filename
+  ? (opp.image_filename.startsWith('demo-opportunities/')
+      ? '/images/' + opp.image_filename
+      : '/uploads/' + opp.image_filename)
+  : '/images/placeholder.svg';
   const posted = new Date(opp.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 %>
 <article class="card opp-card">
