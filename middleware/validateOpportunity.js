@@ -1,5 +1,6 @@
 const db = require('../db');
 const { removeFile } = require('./upload');
+const getOpportunityReturnTo = require('./opportunityReturnTo');
 
 async function getCategories() {
   const [rows] = await db.query('SELECT id, name FROM categories ORDER BY name');
@@ -45,14 +46,18 @@ async function validateOpportunity(req, res, next) {
     if (req.file) removeFile(req.file.filename);
 
     const isEdit = Boolean(req.params.id);
+    const returnTo = getOpportunityReturnTo(req.query.returnTo);
     res.status(400).render('opportunities/form', {
       title: isEdit ? 'Edit Opportunity' : 'New Opportunity',
       heading: isEdit ? 'Edit Opportunity' : 'Post a New Opportunity',
       submitLabel: isEdit ? 'Save changes' : 'Post opportunity',
-      formAction: isEdit ? `/opportunities/${req.params.id}/edit` : '/opportunities',
+      formAction: isEdit
+        ? `/opportunities/${req.params.id}/edit?returnTo=${encodeURIComponent(returnTo)}`
+        : '/opportunities',
       formErrors: errors,
       categories,
-      opportunity: { ...(req.opportunity || {}), ...data }
+      opportunity: { ...(req.opportunity || {}), ...data },
+      returnTo
     });
   } catch (err) {
     next(err);

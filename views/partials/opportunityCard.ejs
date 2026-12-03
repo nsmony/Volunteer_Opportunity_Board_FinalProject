@@ -7,6 +7,8 @@
       : '/uploads/' + opp.image_filename)
   : '/images/placeholder.svg';
   const posted = new Date(opp.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const returnTarget = returnTo === '/opportunities/mine' ? returnTo : '/opportunities';
+  const returnQuery = `?returnTo=${encodeURIComponent(returnTarget)}`;
 %>
 <article class="card opp-card">
   <div class="card-image">
@@ -18,9 +20,9 @@
   <div class="card-body">
     <p class="card-location">
       <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      <%= opp.location %>
+      <%- include('./locationLink', { location: opp.location }) %>
     </p>
-    <h3 class="card-title"><a href="/opportunities/<%= opp.id %>"><%= opp.title %></a></h3>
+    <h3 class="card-title"><a href="/opportunities/<%= opp.id %><%= returnQuery %>"><%= opp.title %></a></h3>
     <p class="card-text"><%= opp.description %></p>
   </div>
 
@@ -29,13 +31,19 @@
       <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Posted <%= posted %>
     </span>
-    <a class="card-link" href="/opportunities/<%= opp.id %>"><%= isOpen ? 'View Details' : 'View Summary' %> &rarr;</a>
+    <a class="card-link" href="/opportunities/<%= opp.id %><%= returnQuery %>"><%= isOpen ? 'View Details' : 'View Summary' %> &rarr;</a>
     <% if (typeof showActions !== 'undefined' && showActions) { %>
       <div class="opp-card-manage-actions">
-        <a class="btn btn-outline btn-sm" href="/opportunities/<%= opp.id %>/edit">Edit</a>
-        <form class="inline-form" method="POST" action="/opportunities/<%= opp.id %>/delete"
-              onsubmit="return confirm('Delete this opportunity?');">
-          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        <a class="btn btn-outline btn-sm" href="/opportunities/<%= opp.id %>/edit<%= returnQuery %>">Edit</a>
+        <form class="inline-form" method="POST" action="/opportunities/<%= opp.id %>/delete">
+          <button
+            class="btn btn-danger btn-sm"
+            type="button"
+            data-confirm-delete
+            data-opportunity-title="<%= opp.title %>"
+          >
+            Delete
+          </button>
         </form>
       </div>
     <% } %>

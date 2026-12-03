@@ -1,6 +1,7 @@
 const db = require('../../db');
 const { removeFile } = require('../../middleware/upload');
 const { getCategories } = require('../../middleware/validateOpportunity');
+const getOpportunityReturnTo = require('../../middleware/opportunityReturnTo');
 
 // GET /opportunities/mine
 exports.showMine = async (req, res, next) => {
@@ -27,14 +28,16 @@ exports.showMine = async (req, res, next) => {
 // GET /opportunities/:id/edit  (checkOwnership already loaded req.opportunity)
 exports.editForm = async (req, res, next) => {
   try {
+    const returnTo = getOpportunityReturnTo(req.query.returnTo);
     res.render('opportunities/form', {
       title: 'Edit Opportunity',
       heading: 'Edit Opportunity',
       submitLabel: 'Save changes',
-      formAction: `/opportunities/${req.opportunity.id}/edit`,
+      formAction: `/opportunities/${req.opportunity.id}/edit?returnTo=${encodeURIComponent(returnTo)}`,
       formErrors: [],
       categories: await getCategories(),
-      opportunity: req.opportunity
+      opportunity: req.opportunity,
+      returnTo
     });
   } catch (err) {
     next(err);
@@ -63,7 +66,8 @@ exports.update = async (req, res, next) => {
 
     if (req.file && oldImage) removeFile(oldImage);
     req.session.flash = 'Opportunity updated.';
-    res.redirect(`/opportunities/${req.params.id}`);
+    const returnTo = getOpportunityReturnTo(req.query.returnTo);
+    res.redirect(`/opportunities/${req.params.id}?returnTo=${encodeURIComponent(returnTo)}`);
   } catch (err) {
     if (req.file) removeFile(req.file.filename);
     next(err);

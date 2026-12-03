@@ -11,7 +11,8 @@ exports.showForm = async (req, res, next) => {
       formAction: '/opportunities',
       formErrors: [],
       categories: await getCategories(),
-      opportunity: { title: '', description: '', location: '', category_id: '', status: 'open' }
+      opportunity: { title: '', description: '', location: '', category_id: '', status: 'open' },
+      returnTo: '/opportunities'
     });
   } catch (err) {
     next(err);

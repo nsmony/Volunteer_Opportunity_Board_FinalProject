@@ -1,0 +1,9 @@
+<%
+  const locationText = String(location || '').trim();
+  const isGoogleMapsLink = /^https:\/\/(?:maps\.app\.goo\.gl(?:\/|[?#]|$)|maps\.google\.com(?:\/|[?#]|$)|(?:www\.)?google\.com\/maps(?:\/|[?#]|$)|goo\.gl\/maps(?:\/|[?#]|$))/i.test(locationText);
+  const mapHref = isGoogleMapsLink
+    ? locationText
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationText)}`;
+  const linkLabel = typeof linkText === 'string' ? linkText : locationText;
+%>
+<a class="location-link" href="<%= mapHref %>" target="_blank" rel="noopener noreferrer"><%= linkLabel %></a>

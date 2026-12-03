@@ -1,13 +1,21 @@
 <% const path = (typeof currentPath !== 'undefined') ? currentPath : ''; %>
+<%
+  const cameFromMine = typeof returnTo !== 'undefined' && returnTo === '/opportunities/mine';
+  const isBrowse = !cameFromMine && (path === '/opportunities' || /^\/opportunities\/\d+$/.test(path));
+  const isMyOpportunities = path === '/opportunities/mine'
+    || path === '/opportunities/new'
+    || /^\/opportunities\/\d+\/edit$/.test(path)
+    || cameFromMine;
+%>
 <header class="navbar">
   <div class="nav-inner">
     <div class="nav-left">
       <a class="brand" href="/opportunities">VolunteerBoard</a>
       <nav class="nav-links" aria-label="Main">
-        <a class="nav-link <%= (path === '/opportunities' || /^\/opportunities\/\d+/.test(path)) ? 'active' : '' %>"
+        <a class="nav-link <%= isBrowse ? 'active' : '' %>"
            href="/opportunities">Browse</a>
         <% if (user) { %>
-          <a class="nav-link <%= path === '/opportunities/mine' ? 'active' : '' %>"
+          <a class="nav-link <%= isMyOpportunities ? 'active' : '' %>"
              href="/opportunities/mine">My Opportunities</a>
         <% } %>
       </nav>

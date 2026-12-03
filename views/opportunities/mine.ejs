@@ -8,8 +8,60 @@
 <% } else { %>
   <section class="card-grid" aria-label="My opportunities">
     <% opportunities.forEach(function (opp) { %>
-      <%- include('../partials/opportunityCard', { opp: opp, showActions: true }) %>
+      <%- include('../partials/opportunityCard', {
+        opp: opp,
+        showActions: true,
+        returnTo: '/opportunities/mine'
+      }) %>
     <% }) %>
   </section>
 <% } %>
+<dialog class="confirm-dialog" id="deleteConfirmation" aria-labelledby="deleteConfirmationTitle" aria-describedby="deleteConfirmationMessage">
+  <form method="dialog" class="confirm-dialog-content">
+    <h2 id="deleteConfirmationTitle">Delete opportunity?</h2>
+    <p id="deleteConfirmationMessage">This action cannot be undone.</p>
+    <div class="confirm-dialog-actions">
+      <button class="btn btn-secondary" type="submit" value="cancel" autofocus>Cancel</button>
+      <button class="btn btn-danger" id="confirmOpportunityDelete" type="button">Delete</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('deleteConfirmation');
+    const message = document.getElementById('deleteConfirmationMessage');
+    const confirmButton = document.getElementById('confirmOpportunityDelete');
+    let pendingForm = null;
+
+    document.querySelectorAll('[data-confirm-delete]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const form = button.form;
+        if (!form) return;
+
+        if (typeof dialog.showModal !== 'function') {
+          if (window.confirm(`Delete "${button.dataset.opportunityTitle}"? This action cannot be undone.`)) {
+            form.submit();
+          }
+          return;
+        }
+
+        pendingForm = form;
+        message.textContent = `Delete "${button.dataset.opportunityTitle}"? This action cannot be undone.`;
+        dialog.showModal();
+      });
+    });
+
+    confirmButton.addEventListener('click', () => {
+      if (!pendingForm) return;
+      const form = pendingForm;
+      pendingForm = null;
+      dialog.close();
+      form.submit();
+    });
+
+    dialog.addEventListener('close', () => {
+      pendingForm = null;
+    });
+  })();
+</script>
 <%- include('../partials/footer') %>

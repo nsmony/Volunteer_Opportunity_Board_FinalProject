@@ -1,15 +1,21 @@
 <%# Shared by create (M3) and edit (M4). Locals: heading, submitLabel, formAction,
-    formErrors, categories, opportunity %>
+    formErrors, categories, opportunity, returnTo %>
 <%- include('../partials/header') %>
 <link rel="stylesheet" href="/css/opportunity-form.css">
 <%
   const isEditing = Boolean(opportunity.id);
-  const cancelUrl = isEditing ? `/opportunities/${opportunity.id}` : '/opportunities';
+  const returnTarget = typeof returnTo !== 'undefined' && returnTo === '/opportunities/mine'
+    ? '/opportunities/mine'
+    : '/opportunities';
+  const cancelUrl = isEditing ? returnTarget : '/opportunities';
+  const backLabel = isEditing && returnTarget === '/opportunities/mine'
+    ? 'Back to My Opportunities'
+    : isEditing ? 'Back to Browse' : 'Browse opportunities';
 %>
 
 <section class="opportunity-form-page <%= isEditing ? 'is-edit' : 'is-create' %>">
   <header class="opportunity-form-header">
-    <a class="opportunity-form-back" href="<%= cancelUrl %>">&larr; <%= isEditing ? 'Back to opportunity' : 'Browse opportunities' %></a>
+    <a class="opportunity-form-back" href="<%= cancelUrl %>">&larr; <%= backLabel %></a>
     <p class="opportunity-form-eyebrow"><%= isEditing ? 'Manage opportunity' : 'Community board' %></p>
     <h1><%= heading %></h1>
     <p class="opportunity-form-intro"><%= isEditing
@@ -52,7 +58,11 @@
       <div class="form-group">
         <label for="location" class="form-label">Location <span aria-hidden="true">*</span></label>
         <input class="form-control" id="location" name="location" type="text" maxlength="150" value="<%= opportunity.location %>" required>
-        <p class="field-hint">Add a city, neighborhood, or online location.</p>
+        <p class="field-hint">Add a city, neighborhood, or online location.
+          <% if (opportunity.location) { %>
+            <%- include('../partials/locationLink', { location: opportunity.location, linkText: 'Open in Google Maps' }) %>
+          <% } %>
+        </p>
       </div>
 
       <div class="form-group opportunity-form-full">

@@ -25,6 +25,19 @@
   outline: 2px solid var(--primary); outline-offset: 2px;
 }
 
+/* ---- Delete confirmation dialog ---- */
+.confirm-dialog {
+  width: 440px; max-width: calc(100% - 32px); padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card); color: var(--text);
+  box-shadow: 0 20px 60px rgba(24, 20, 69, 0.24);
+}
+.confirm-dialog::backdrop { background: rgba(24, 20, 69, 0.5); }
+.confirm-dialog-content { margin: 0; padding: 24px; }
+.confirm-dialog-content h2 { margin: 0 0 8px; }
+.confirm-dialog-content p { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
 /* ---- Forms ---- */
 .form-card { background: var(--card); border: 1px solid rgba(204, 195, 215, 0.4); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; max-width: 720px; }
 .form-group { margin-bottom: 20px; }

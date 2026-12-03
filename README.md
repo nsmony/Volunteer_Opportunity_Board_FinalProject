@@ -30,7 +30,7 @@ A full-stack Express, EJS, and MySQL website for browsing, posting, editing, and
 ## Features
 
 - Register and log in with a username or email address
-- Browse all volunteer opportunities
+- Browse volunteer opportunities with numbered pagination
 - Search by title, description, or location
 - Filter opportunities by category
 - View opportunity details and the account that posted each opportunity
@@ -188,6 +188,6 @@ scripts/createDemoUser.js      Demo account helper
 - There are no administrator roles or moderation tools.
 - There is no in-app volunteer signup or application workflow.
 - Uploaded images are limited to JPEG or PNG and 2 MB per image.
-- Opportunities do not support pagination or geolocation/map features.
+- Opportunities do not support geolocation/map features.
 - The seed script destructive-clears all current seed-managed user, category, and opportunity data.
 - Browsing, searching, and category filtering are covered by the application code, but no automated test suite or test script is included.
