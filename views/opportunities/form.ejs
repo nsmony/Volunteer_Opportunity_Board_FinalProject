@@ -11,6 +11,11 @@
   const backLabel = isEditing && returnTarget === '/opportunities/mine'
     ? 'Back to My Opportunities'
     : isEditing ? 'Back to Browse' : 'Browse opportunities';
+  const currentImage = opportunity.image_filename
+    ? (opportunity.image_filename.startsWith('demo-opportunities/')
+        ? '/images/' + opportunity.image_filename
+        : '/uploads/' + opportunity.image_filename)
+    : '/images/placeholder.svg';
 %>
 
 <section class="opportunity-form-page <%= isEditing ? 'is-edit' : 'is-create' %>">
@@ -84,7 +89,7 @@
         <label for="image" class="form-label">Cover image <span class="opportunity-form-optional">Optional</span></label>
         <% if (opportunity.image_filename) { %>
           <div class="opportunity-form-current-image">
-            <img src="/uploads/<%= opportunity.image_filename %>" alt="Current opportunity cover">
+            <img src="<%= currentImage %>" alt="Current opportunity cover" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
             <p><strong>Current image</strong><br><span>Choose a new file only if you want to replace it.</span></p>
           </div>
         <% } %>

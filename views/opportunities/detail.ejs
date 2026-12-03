@@ -2,7 +2,11 @@
 <link rel="stylesheet" href="/css/browse.css">
 <%
   const isOpen = opportunity.status === 'open';
-  const img = opportunity.image_filename ? '/uploads/' + opportunity.image_filename : '/images/placeholder.svg';
+  const img = opportunity.image_filename
+    ? (opportunity.image_filename.startsWith('demo-opportunities/')
+        ? '/images/' + opportunity.image_filename
+        : '/uploads/' + opportunity.image_filename)
+    : '/images/placeholder.svg';
   const posted = new Date(opportunity.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const backUrl = returnTo === '/opportunities/mine' ? '/opportunities/mine' : '/opportunities';
   const backLabel = returnTo === '/opportunities/mine' ? 'My Opportunities' : 'Browse';
