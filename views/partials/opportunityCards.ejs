@@ -1,0 +1,5 @@
+<div data-has-more="<%= hasMore %>" style="display: contents;">
+  <% opportunities.forEach(function (opp) { %>
+    <%- include('./opportunityCard', { opp: opp }) %>
+  <% }) %>
+</div>

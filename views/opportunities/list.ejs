@@ -16,11 +16,22 @@
     <% } %>
   </section>
 <% } else { %>
-  <section class="card-grid" aria-label="Volunteer opportunities">
-    <% opportunities.forEach(function (opp) { %>
-      <%- include('../partials/opportunityCard', { opp: opp }) %>
-    <% }) %>
+  <section class="card-grid" id="opportunityGrid" aria-label="Volunteer opportunities">
+    <%- include('../partials/opportunityCards', { opportunities: opportunities }) %>
   </section>
+  <% if (hasMore) { %>
+  <div class="load-more-container">
+    <button
+      type="button"
+      class="btn btn-primary"
+      id="loadMoreBtn"
+      data-next-page="<%= currentPage + 1 %>"
+    >
+      Load More
+    </button>
+  </div>
+<% } %>
 <% } %>
 
+<script src="/js/browse.js" defer></script>
 <%- include('../partials/footer') %>

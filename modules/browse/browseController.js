@@ -1,9 +1,23 @@
 const db = require('../../db');
 
 // Feature 3 + 4: list all opportunities, optionally filtered by keyword and category.
+// Feature 3 + 4: list opportunities with search, category filter, and pagination.
 exports.list = async (req, res, next) => {
   try {
     const { q, category } = req.search;
+
+    // Show 9 opportunities per page.
+    const limit = 9;
+
+    // Get the requested page number.
+    const requestedPage = parseInt(req.query.page, 10);
+    const currentPage =
+      Number.isInteger(requestedPage) && requestedPage > 0
+        ? requestedPage
+        : 1;
+
+    const offset = (currentPage - 1) * limit;
+
     const where = [];
     const params = [];
 
@@ -13,28 +27,64 @@ exports.list = async (req, res, next) => {
       where.push('(o.title LIKE ? OR o.description LIKE ? OR o.location LIKE ?)');
       params.push(like, like, like);
     }
+
     if (category) {
       where.push('o.category_id = ?');
       params.push(category);
     }
 
+    const whereSQL = where.length ? 'WHERE ' + where.join(' AND ') : '';
+
+    // Count matching opportunities.
+    const [countRows] = await db.query(
+      `SELECT COUNT(*) AS total
+       FROM opportunities o
+       ${whereSQL}`,
+      params
+    );
+
+    const total = countRows[0].total;
+
+    // Get only 9 opportunities for the current page.
     const sql = `
       SELECT o.id, o.title, o.description, o.location, o.status,
              o.image_filename, o.created_at, c.name AS category_name
       FROM opportunities o
       JOIN categories c ON c.id = o.category_id
-      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-      ORDER BY o.created_at DESC, o.id DESC`;
+      ${whereSQL}
+      ORDER BY o.created_at DESC, o.id DESC
+      LIMIT ? OFFSET ?`;
 
-    const [opportunities] = await db.query(sql, params);
-    const [categories] = await db.query('SELECT id, name FROM categories ORDER BY name');
+    const [opportunities] = await db.query(sql, [
+      ...params,
+      limit,
+      offset
+    ]);
 
-    res.render('opportunities/list', {
+    const [categories] = await db.query(
+      'SELECT id, name FROM categories ORDER BY name'
+    );
+
+
+const hasMore = currentPage * limit < total;
+
+// If this is a Load More request, return only the new cards.
+if (req.query.partial === '1') {
+  return res.render('partials/opportunityCards', {
+    opportunities,
+    hasMore
+  });
+}
+
+      res.render('opportunities/list', {
+
       title: 'Browse Opportunities',
       opportunities,
       categories,
       search: { q, category },
-      isFiltered: Boolean(q || category)
+      isFiltered: Boolean(q || category),
+      currentPage,
+      hasMore
     });
   } catch (err) {
     next(err);
