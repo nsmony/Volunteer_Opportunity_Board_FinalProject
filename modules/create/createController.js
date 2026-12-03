@@ -28,7 +28,7 @@ exports.create = async (req, res, next) => {
       `INSERT INTO opportunities
          (user_id, category_id, title, description, location, status, image_filename)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [req.session.user.id, d.category_id, d.title, d.description, d.location, d.status, image]
+      [req.user.id, d.category_id, d.title, d.description, d.location, d.status, image]
     );
     req.session.flash = 'Opportunity posted.';
     res.redirect(`/opportunities/${result.insertId}?returnTo=${encodeURIComponent('/opportunities/mine')}`);

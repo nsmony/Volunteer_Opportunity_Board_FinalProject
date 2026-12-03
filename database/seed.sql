@@ -8,9 +8,13 @@
 USE volunteer_board;
 
 SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE opportunities;
-TRUNCATE TABLE categories;
-TRUNCATE TABLE users;
+DELETE FROM opportunities;
+DELETE FROM refresh_tokens;
+DELETE FROM categories;
+DELETE FROM users;
+ALTER TABLE opportunities AUTO_INCREMENT = 1;
+ALTER TABLE categories AUTO_INCREMENT = 1;
+ALTER TABLE users AUTO_INCREMENT = 1;
 SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO users (username, email, password_hash) VALUES

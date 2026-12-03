@@ -1,5 +1,10 @@
 const bcrypt = require('bcrypt');
 const db = require('../../db');
+const {
+  clearAuthCookies,
+  issueTokens,
+  revokeRefreshToken
+} = require('./authTokens');
 
 const BCRYPT_ROUNDS = 10;
 
@@ -8,16 +13,6 @@ function renderLogin(res, errors, identifier) {
     title: 'Login',
     errors,
     values: { identifier }
-  });
-}
-
-function establishSession(req, user, flash, callback) {
-  req.session.regenerate((err) => {
-    if (err) return callback(err);
-
-    req.session.user = user;
-    if (flash) req.session.flash = flash;
-    req.session.save(callback);
   });
 }
 
@@ -70,10 +65,9 @@ async function register(req, res, next) {
     );
 
     const user = { id: result.insertId, username, email };
-    establishSession(req, user, 'Your account has been created.', (err) => {
-      if (err) return next(err);
-      res.redirect('/opportunities');
-    });
+    await issueTokens(user, res);
+    req.session.flash = 'Your account has been created.';
+    res.redirect('/opportunities');
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).render('auth/register', {
@@ -99,7 +93,7 @@ async function login(req, res, next) {
 
   try {
     const [users] = await db.query(
-      'SELECT id, username, email, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1',
+      'SELECT id, username, email, password_hash FROM users WHERE BINARY username = BINARY ? OR email = ? LIMIT 1',
       [identifier, identifier]
     );
     const account = users[0];
@@ -112,21 +106,25 @@ async function login(req, res, next) {
     }
 
     const user = { id: account.id, username: account.username, email: account.email };
-    establishSession(req, user, null, (err) => {
-      if (err) return next(err);
-      res.redirect('/opportunities');
-    });
+    await issueTokens(user, res);
+    res.redirect('/opportunities');
   } catch (err) {
     next(err);
   }
 }
 
-function logout(req, res, next) {
-  req.session.destroy((err) => {
-    if (err) return next(err);
-    res.clearCookie('connect.sid', { path: '/' });
-    res.redirect('/login');
-  });
+async function logout(req, res, next) {
+  try {
+    await revokeRefreshToken(req.cookies && req.cookies.refresh_token);
+    clearAuthCookies(res);
+    req.session.destroy((err) => {
+      if (err) return next(err);
+      res.clearCookie('connect.sid', { path: '/' });
+      res.redirect('/login');
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 module.exports = { showRegister, register, showLogin, login, logout };

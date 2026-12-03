@@ -36,6 +36,7 @@ A full-stack Express, EJS, and MySQL website for browsing, posting, editing, and
 - View opportunity details and the account that posted each opportunity
 - Post opportunities with a title, description, location, category, status, and optional JPEG or PNG image
 - View, edit, or delete only the opportunities owned by the logged-in user
+- JWT access and refresh tokens stored in HttpOnly cookies
 - Session-based flash messages and validation feedback
 - Responsive shared navigation and opportunity cards
 
@@ -73,7 +74,7 @@ Copy `.env.example` to `.env`:
 Copy-Item .env.example .env
 ```
 
-Update `.env` with the local MySQL account and a random session secret:
+Update `.env` with the local MySQL account and three different random secrets:
 
 ```dotenv
 PORT=3000
@@ -83,9 +84,17 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=volunteer_board
 SESSION_SECRET=replace_with_a_random_private_value
+ACCESS_TOKEN_SECRET=
+REFRESH_TOKEN_SECRET=
 ```
 
-For a quick development secret, any sufficiently long random text can be used. `DB_PORT` is optional because the application defaults to `3306`.
+Generate three different secrets with the command below for `SESSION_SECRET`, `ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET`. The app will not start until both token secrets are at least 32 characters:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+The access token expires after 15 minutes; the refresh token expires after 7 days and is rotated and stored as a hash in MySQL. `DB_PORT` is optional because the application defaults to `3306`.
 
 ### 3. Set up the database
 
@@ -95,7 +104,13 @@ The schema creates the `volunteer_board` database and its tables. Make sure MySQ
 mysql -u root -p < database/schema.sql
 ```
 
-Enter the MySQL password when prompted. Then load the sample users, categories, and opportunities:
+For an existing database, do not rerun `schema.sql` because it drops existing tables. Apply the refresh-token migration instead:
+
+```powershell
+mysql -u root -p volunteer_board < database/migrations/001_refresh_tokens.sql
+```
+
+The migration is safe to run on a fresh setup too. Enter the MySQL password when prompted, then load the sample users, categories, and opportunities:
 
 ```powershell
 mysql -u root -p < database/seed.sql
@@ -108,7 +123,7 @@ To reset the database and seed data with MySQL Workbench instead:
 3. Open `database/seed.sql`.
 4. Execute the entire script.
 
-The seed script intentionally clears and reloads `users`, `categories`, and `opportunities`. Run it only when a clean demo dataset is desired.
+The seed script intentionally clears and reloads demo data, including refresh tokens. Run it only when a clean demo dataset is desired.
 
 ### 4. Start the website
 
@@ -168,12 +183,13 @@ This script creates `demo_alice` only and reports if the account already exists.
 app.js                         Express entry point
 db.js                          MySQL connection pool
 database/schema.sql            Database and table creation
+database/migrations/            Existing-database migrations
 database/seed.sql              Demo accounts and sample data
 modules/accounts/              Registration, login, and logout
 modules/browse/                Opportunity list, search, and detail
 modules/create/                Create opportunity
 modules/manage/                Edit, delete, and "My Opportunities"
-middleware/                    Validation and image upload handling
+middleware/                    Authentication, validation, and image upload handling
 views/                         EJS templates
 public/                        Browser CSS and public assets
 uploads/                       Locally uploaded images
@@ -183,7 +199,7 @@ scripts/createDemoUser.js      Demo account helper
 ## Known Limitations
 
 - This project is intended for local development, not deployment to a production environment.
-- Sessions use the default in-memory session store, so sessions are lost when the server restarts.
+- Express sessions use the default in-memory store for flash messages only; authentication uses JWT cookies and refresh-token hashes stored in MySQL.
 - There are no production-grade security settings, HTTPS, password-reset, email-verification, or account-recovery features.
 - There are no administrator roles or moderation tools.
 - There is no in-app volunteer signup or application workflow.
