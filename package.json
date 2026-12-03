@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node app.js",
     "create-demo-user": "node scripts/createDemoUser.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "test:web": "node --test test/web-smoke.test.js"
   },
   "license": "ISC",
   "dependencies": {

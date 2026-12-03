@@ -14,31 +14,37 @@ A full-stack Express, EJS, and MySQL website for browsing, posting, editing, and
 
 | Member | What they build end to end |
 | --- | --- |
-| Diep Thavy: Accounts | Register with duplicate checks and bcrypt password hashing; log in; log out; maintain the session user; provide login and registration views; validate account input; and create the demo account |
+| Diep Thavy: Accounts | Register with duplicate checks and bcrypt password hashing; log in and log out with JWT access and refresh tokens; provide login and registration views; validate account input; and create the demo account |
 | Keatha Mesa: Browse and View | List and detail pages; 404 handling for missing records; keyword search across title, description, and location; category filtering; opportunity cards, search form, empty-result messages, placeholder images, and ID validation |
-| Khon Davy: Create and Upload | Create route and SQL insert; opportunity validation; form view and validation errors; JPEG/PNG image uploads through Multer; the 2 MB limit; and generated image filenames |
+| Khon Davy: Create and Upload | Create route and SQL insert; opportunity validation; form view and validation errors; required JPEG/PNG cover image uploads through Multer; the 2 MB limit; and generated image filenames |
 | Ngunsreang Vichra: Edit, Delete, and Mine | Edit route using the M3 form and upload handling; delete route with confirmation; ownership checks; `AND user_id = ?` update/delete SQL; and the My Opportunities page |
-| Nhen Sophamony: Setup and Shared UI | Database schema and seed data; Express and database setup; shared layout, navbar, and footer; flash messages; base CSS; error handling; and 404/error pages |
+| Nhen Sophamony: Setup and Shared UI | Database schema and seed data; Express and database setup; shared layout, navbar, and footer; flash messages; base CSS; error handling; and 404/error pages, pagination feature, testing |
 
 ## Technology Stack
 
-- Node.js and Express 5
+- Node.js 18 or newer and Express 5
 - EJS templates
 - MySQL 8 (or a compatible MySQL server)
-- `mysql2`, `express-session`, `bcrypt`, and `multer`
+- `mysql2` for database access, `bcrypt` for password hashing, and `jsonwebtoken` for JWT authentication
+- `cookie-parser` and `express-session` for auth cookies and flash messages
+- `multer` for image uploads and `dotenv` for local environment configuration
+- Node's built-in `node:test` and Fetch API for the web smoke tests
 
 ## Features
 
 - Register and log in with a username or email address
+- Validate usernames, email addresses, and passwords; reject duplicate usernames and emails
+- Issue short-lived JWT access tokens and rotating refresh tokens in HttpOnly cookies; store refresh-token hashes in MySQL
 - Browse volunteer opportunities with numbered pagination
 - Search by title, description, or location
 - Filter opportunities by category
 - View opportunity details and the account that posted each opportunity
-- Post opportunities with a title, description, location, category, status, and optional JPEG or PNG image
+- Post opportunities with a title, description, location, category, status, and required JPEG or PNG cover image
+- Edit opportunities while retaining their current image, or upload a replacement
 - View, edit, or delete only the opportunities owned by the logged-in user
-- JWT access and refresh tokens stored in HttpOnly cookies
 - Session-based flash messages and validation feedback
-- Responsive shared navigation and opportunity cards
+- Responsive shared navigation, opportunity cards, and an empty state for accounts without posts
+- Custom 404 and error pages
 
 ## Prerequisites
 
@@ -58,7 +64,7 @@ mysql --version
 
 ## Setup and Run Locally
 
-Run all commands below from the project root:
+Run commands from the **project root**—the folder containing `package.json`. Open PowerShell or Command Prompt (`cmd.exe`) in that folder. The database examples below include the command for each shell.
 
 ### 1. Install dependencies
 
@@ -74,21 +80,21 @@ Copy `.env.example` to `.env`:
 Copy-Item .env.example .env
 ```
 
-Update `.env` with the local MySQL account and three different random secrets:
+Update `.env` with the local MySQL account. The secret values below are placeholders from `.env.example`; replace each with a different random secret:
 
 ```dotenv
 PORT=3000
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=your_mysql_password
+DB_PASSWORD=your_password_here
 DB_NAME=volunteer_board
-SESSION_SECRET=replace_with_a_random_private_value
-ACCESS_TOKEN_SECRET=
-REFRESH_TOKEN_SECRET=
+SESSION_SECRET=change_this_secret
+ACCESS_TOKEN_SECRET=change_this_access_token_secret
+REFRESH_TOKEN_SECRET=change_this_refresh_token_secret
 ```
 
-Generate three different secrets with the command below for `SESSION_SECRET`, `ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET`. The app will not start until both token secrets are at least 32 characters:
+Generate a secret with the command below, and run it three times so `SESSION_SECRET`, `ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET` all have different values. The access and refresh token secrets must each be at least 32 bytes or the app will not start. Set a strong, unique session secret too.
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -98,22 +104,40 @@ The access token expires after 15 minutes; the refresh token expires after 7 day
 
 ### 3. Set up the database
 
-The schema creates the `volunteer_board` database and its tables. Make sure MySQL is running, then run:
+The schema creates the `volunteer_board` database and its tables. Make sure MySQL is running, then run the command for your shell:
 
 ```powershell
-mysql -u root -p < database/schema.sql
+Get-Content .\database\schema.sql | mysql -u root -p
+```
+
+In Command Prompt (`cmd.exe`), use:
+
+```cmd
+mysql -u root -p < database\schema.sql
 ```
 
 For an existing database, do not rerun `schema.sql` because it drops existing tables. Apply the refresh-token migration instead:
 
 ```powershell
-mysql -u root -p volunteer_board < database/migrations/001_refresh_tokens.sql
+Get-Content .\database\migrations\001_refresh_tokens.sql | mysql -u root -p volunteer_board
+```
+
+In Command Prompt (`cmd.exe`), use:
+
+```cmd
+mysql -u root -p volunteer_board < database\migrations\001_refresh_tokens.sql
 ```
 
 The migration is safe to run on a fresh setup too. Enter the MySQL password when prompted, then load the sample users, categories, and opportunities:
 
 ```powershell
-mysql -u root -p < database/seed.sql
+Get-Content .\database\seed.sql | mysql -u root -p
+```
+
+In Command Prompt (`cmd.exe`), use:
+
+```cmd
+mysql -u root -p < database\seed.sql
 ```
 
 To reset the database and seed data with MySQL Workbench instead:
@@ -142,6 +166,21 @@ npm run dev
 Open <http://localhost:3000>.
 
 The server logs `MySQL connected` when it successfully reaches the database. If it reports `MySQL connection FAILED`, verify MySQL is running and check `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` in `.env`.
+
+With the website running and the database set up, run the web smoke tests from another terminal:
+
+```powershell
+npm run test:web
+```
+
+The tests check that the home page redirects to Browse, the Login and Register pages render, Browse loads, unauthenticated users are redirected from protected pages, and an empty login submission is rejected. They do not test successful login or posting an opportunity, and they do not create or delete database records.
+
+The default test address is `http://localhost:3000`. To use another address, set `TEST_BASE_URL` before running the command:
+
+```powershell
+$env:TEST_BASE_URL = "http://localhost:3001"
+npm run test:web
+```
 
 ## Demo Accounts
 
@@ -173,7 +212,7 @@ This script creates `demo_alice` only and reports if the account already exists.
 2. Browse or search the seeded opportunities.
 3. Open an opportunity to view its details.
 4. Log in as `demo_alice` or `demo_bob`.
-5. Create a new opportunity and optionally upload a JPEG or PNG image.
+5. Create a new opportunity and upload a required JPEG or PNG cover image.
 6. Open **My Opportunities** to edit or delete owned records.
 7. Log out, then register a new account to verify account creation and ownership.
 
@@ -194,6 +233,7 @@ views/                         EJS templates
 public/                        Browser CSS and public assets
 uploads/                       Locally uploaded images
 scripts/createDemoUser.js      Demo account helper
+test/web-smoke.test.js         HTTP smoke tests for the running website
 ```
 
 ## Known Limitations
@@ -203,7 +243,7 @@ scripts/createDemoUser.js      Demo account helper
 - There are no production-grade security settings, HTTPS, password-reset, email-verification, or account-recovery features.
 - There are no administrator roles or moderation tools.
 - There is no in-app volunteer signup or application workflow.
-- Uploaded images are limited to JPEG or PNG and 2 MB per image.
+- New opportunities require a JPEG or PNG cover image, limited to 2 MB. Existing images may be retained when editing.
 - Opportunities do not support geolocation/map features.
 - The seed script destructive-clears all current seed-managed user, category, and opportunity data.
-- Browsing, searching, and category filtering are covered by the application code, but no automated test suite or test script is included.
+- Automated testing is limited to HTTP smoke tests for basic pages, redirects, and login validation. Successful authentication, opportunity creation, editing, and deletion are not covered by automated tests.
