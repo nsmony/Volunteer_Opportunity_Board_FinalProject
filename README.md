@@ -184,21 +184,21 @@ npm run test:web
 
 ### Manual feature test record
 
-These manual cases cover important workflows beyond the automated smoke tests. Run them against a local test database and record the actual result; all cases are currently marked **Not run**.
+These manual cases cover important workflows beyond the automated smoke tests. Record the actual result after running each case against a local test database. A missing Edit button is not a substitute for checking ownership: try opening the other user's edit URL directly to verify server-side access control.
 
 | Test case | Steps | Expected result | Actual result / status |
 | --- | --- | --- | --- |
-| Signed-out access | Sign out, then open `/opportunities/mine` or `/opportunities/new`. | Redirected to `/login`; no opportunity data changes. | Not run |
-| Successful registration | Register with a new username, email, and valid password. | Account is created and the user is redirected to Browse. | Not run |
-| Duplicate registration | Register using an existing username or email. | Registration is rejected with a clear error; no duplicate account is created. | Not run |
-| Successful login | Log in with a valid account, such as `demo_alice`. | User is redirected to Browse and sees authenticated navigation. | Not run |
-| Create with an image | Create an opportunity with a JPEG or PNG cover image under 2 MB. | Opportunity is saved and appears under My Opportunities. | Not run |
-| Create without an image | Submit a new opportunity without selecting a cover image. | Form reports that a cover image is required; no opportunity is created. | Not run |
-| Edit owned opportunity | Edit a test opportunity and save without replacing its image. | Changes are saved and the existing image is retained. | Not run |
-| Edit another user's opportunity | While signed in as one user, open another user's edit URL. | Access is denied and the other user's opportunity remains unchanged. | Not run |
-| Delete owned opportunity | Delete a test opportunity and confirm the prompt. | Opportunity is removed and My Opportunities is shown. | Not run |
+| Signed-out access | Sign out, then open `/opportunities/mine` or `/opportunities/new`. | Redirected to `/login`; no opportunity data changes. | Success |
+| Post without logging in | Sign out, then submit a `POST` request to `/opportunities`. | Redirected to `/login`; no opportunity is created. | Success |
+| Successful registration | Register with a new username, email, and valid password. | Account is created and the user is redirected to Browse. | Success |
+| Duplicate registration | Register using an existing username or email. | Registration is rejected with a clear error; no duplicate account is created. | Success |
+| Successful login | Log in with a valid account, such as `demo_alice`. | User is redirected to Browse and sees authenticated navigation. | Success |
+| Create with an image | Create an opportunity with a JPEG or PNG cover image under 2 MB. | Opportunity is saved and appears under My Opportunities. | Success |
+| Create without an image | Submit a new opportunity without selecting a cover image. | Form reports that a cover image is required; no opportunity is created. | Success |
+| Edit owned opportunity | Edit a test opportunity and save without replacing its image. | Changes are saved and the existing image is retained. | Success |
+| Edit another user's opportunity | While signed in as one user, open another user's edit URL directly (the Edit button is not shown for another user's post). | Access is denied and the other user's opportunity remains unchanged. | Success |
+| Delete owned opportunity | Delete a test opportunity and confirm the prompt. | Opportunity is removed and My Opportunities is shown. | Success |
 
-Use disposable accounts and opportunities for tests that create, edit, or delete data. Do not edit or delete the seeded demo opportunities.
 
 ## Demo Accounts
 
