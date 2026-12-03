@@ -1,4 +1,4 @@
-/* browse.css: Browse and view pages (owner: M2). Loaded by list.ejs and detail.ejs. */
+/* browse.css: Browse and view pages (owner: M2). */
 
 /* ---- Search bar extras ---- */
 .search-bar .search-keywords { flex: 2 1 300px; }
@@ -33,7 +33,11 @@
 .opp-card .card-title a { color: var(--text); text-decoration: none; }
 .opp-card .card-title a:hover { color: var(--primary); }
 .opp-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.opp-card-manage-actions { display: flex; flex: 0 0 100%; align-items: center; gap: 8px; }
+.opp-card-manage-actions {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 12px 20px; border-top: 1px solid rgba(204, 195, 215, 0.3);
+}
+.opp-card-manage-actions form { margin: 0; }
 .card-note { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .card-link { font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .card-link:hover { text-decoration: underline; }
@@ -74,8 +78,25 @@
 .detail-description { white-space: pre-line; overflow-wrap: anywhere; }
 .detail-closed-note { margin: 20px 0 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--surface-mid); color: var(--text-muted); font-weight: 600; }
 
+/* ---- My opportunities empty state ---- */
+main.container:has(> .mine-empty-state) { display: flex; flex-direction: column; }
+.mine-empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; margin: auto; text-align: center;
+}
+.mine-empty-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 88px; height: 88px; margin-bottom: 16px; border-radius: 50%;
+  background: var(--surface-mid); color: #9470b3;
+}
+.mine-empty-icon svg { width: 48px; height: 48px; }
+.mine-empty-state h1 { margin: 0 0 10px; font-size: 28px; }
+.mine-empty-state p { margin: 0 0 18px; color: var(--text-muted); font-size: 17px; line-height: 1.5; }
 @media (max-width: 600px) {
   .detail-image { height: 220px; }
   .detail-body { padding: 20px; }
   .pagination-link { min-width: 34px; height: 36px; padding: 0 9px; font-size: 14px; }
+  .mine-empty-state h1 { font-size: 24px; }
+  .mine-empty-state p { font-size: 15px; }
+  .mine-empty-break { display: none; }
 }

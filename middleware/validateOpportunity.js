@@ -23,6 +23,7 @@ async function validateOpportunity(req, res, next) {
     };
 
     const errors = [];
+    const isEdit = Boolean(req.params.id);
     if (!data.title) errors.push('Title is required.');
     else if (data.title.length > 120) errors.push('Title must be 120 characters or fewer.');
 
@@ -37,6 +38,9 @@ async function validateOpportunity(req, res, next) {
     if (!categories.some((c) => c.id === data.category_id)) errors.push('Please choose a valid category.');
 
     if (req.uploadError) errors.push(req.uploadError);
+    else if (!req.file && !(isEdit && req.opportunity && req.opportunity.image_filename)) {
+      errors.push('Cover image is required.');
+    }
 
     if (errors.length === 0) {
       req.cleanData = data;
@@ -45,7 +49,6 @@ async function validateOpportunity(req, res, next) {
 
     if (req.file) removeFile(req.file.filename);
 
-    const isEdit = Boolean(req.params.id);
     const returnTo = getOpportunityReturnTo(req.query.returnTo);
     res.status(400).render('opportunities/form', {
       title: isEdit ? 'Edit Opportunity' : 'New Opportunity',

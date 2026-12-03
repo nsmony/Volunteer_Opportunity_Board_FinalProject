@@ -5,14 +5,16 @@
   ? (opp.image_filename.startsWith('demo-opportunities/')
       ? '/images/' + opp.image_filename
       : '/uploads/' + opp.image_filename)
-  : '/images/placeholder.svg';
+  : null;
   const posted = new Date(opp.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const returnTarget = returnTo === '/opportunities/mine' ? returnTo : '/opportunities';
   const returnQuery = `?returnTo=${encodeURIComponent(returnTarget)}`;
 %>
 <article class="card opp-card">
   <div class="card-image">
-    <img src="<%= img %>" alt="" loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+    <% if (img) { %>
+      <img src="<%= img %>" alt="" loading="lazy" onerror="this.remove()">
+    <% } %>
     <span class="category-tag"><%= opp.category_name %></span>
     <span class="status-pill <%= isOpen ? 'is-open' : 'is-closed' %>"><%= isOpen ? 'Open' : 'Closed' %></span>
   </div>
@@ -32,20 +34,20 @@
       Posted <%= posted %>
     </span>
     <a class="card-link" href="/opportunities/<%= opp.id %><%= returnQuery %>"><%= isOpen ? 'View Details' : 'View Summary' %> &rarr;</a>
-    <% if (typeof showActions !== 'undefined' && showActions) { %>
-      <div class="opp-card-manage-actions">
-        <a class="btn btn-outline btn-sm" href="/opportunities/<%= opp.id %>/edit<%= returnQuery %>">Edit</a>
-        <form class="inline-form" method="POST" action="/opportunities/<%= opp.id %>/delete">
-          <button
-            class="btn btn-danger btn-sm"
-            type="button"
-            data-confirm-delete
-            data-opportunity-title="<%= opp.title %>"
-          >
-            Delete
-          </button>
-        </form>
-      </div>
-    <% } %>
   </div>
+  <% if (typeof showActions !== 'undefined' && showActions) { %>
+    <div class="opp-card-manage-actions">
+      <a class="btn btn-outline btn-sm" href="/opportunities/<%= opp.id %>/edit<%= returnQuery %>">Edit</a>
+      <form class="inline-form" method="POST" action="/opportunities/<%= opp.id %>/delete">
+        <button
+          class="btn btn-danger btn-sm"
+          type="button"
+          data-confirm-delete
+          data-opportunity-title="<%= opp.title %>"
+        >
+          Delete
+        </button>
+      </form>
+    </div>
+  <% } %>
 </article>

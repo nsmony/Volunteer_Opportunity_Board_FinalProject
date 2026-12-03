@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="/css/opportunity-form.css">
 <%
   const isEditing = Boolean(opportunity.id);
+  const imageRequired = !isEditing || !opportunity.image_filename;
   const returnTarget = typeof returnTo !== 'undefined' && returnTo === '/opportunities/mine'
     ? '/opportunities/mine'
     : '/opportunities';
@@ -34,7 +35,7 @@
     </ul>
   <% } %>
 
-  <form class="opportunity-form opportunity-form-card form-card" action="<%= formAction %>" method="POST" enctype="multipart/form-data" novalidate>
+  <form class="opportunity-form opportunity-form-card form-card" action="<%= formAction %>" method="POST" enctype="multipart/form-data">
     <div class="opportunity-form-section-heading">
       <div>
         <h2>Opportunity details</h2>
@@ -86,14 +87,20 @@
       </div>
 
       <div class="form-group">
-        <label for="image" class="form-label">Cover image <span class="opportunity-form-optional">Optional</span></label>
+        <label for="image" class="form-label">Cover image
+          <% if (imageRequired) { %>
+            <span aria-hidden="true">*</span>
+          <% } else { %>
+            <span class="opportunity-form-optional">Optional</span>
+          <% } %>
+        </label>
         <% if (opportunity.image_filename) { %>
           <div class="opportunity-form-current-image">
             <img src="<%= currentImage %>" alt="Current opportunity cover" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
             <p><strong>Current image</strong><br><span>Choose a new file only if you want to replace it.</span></p>
           </div>
         <% } %>
-        <input class="form-control opportunity-form-file" id="image" name="image" type="file" accept="image/jpeg,image/png">
+        <input class="form-control opportunity-form-file" id="image" name="image" type="file" accept="image/jpeg,image/png" <%= imageRequired ? 'required' : '' %>>
         <p class="field-hint">JPEG or PNG, up to 2 MB.</p>
       </div>
     </div>

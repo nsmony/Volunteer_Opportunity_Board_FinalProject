@@ -1,11 +1,24 @@
 <%- include('../partials/header') %>
 <link rel="stylesheet" href="/css/browse.css">
-<h1>My Opportunities</h1>
-<p><a class="btn" href="/opportunities/new">+ Post a new opportunity</a></p>
 
 <% if (opportunities.length === 0) { %>
-  <p class="empty">You have not posted any opportunities yet.</p>
+  <section class="mine-empty-state" aria-labelledby="mineEmptyTitle">
+    <span class="mine-empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M17 9h-4a3 3 0 0 0-3 3v28a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17 7h4a3 3 0 0 1 6 0h4a2 2 0 0 1 2 2v5H15V9a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M17 22h14M17 28h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="36" cy="35" r="8" fill="currentColor"/>
+        <path d="M36 31.5v7M32.5 35h7" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <h1 id="mineEmptyTitle">No opportunities posted yet</h1>
+    <p>You haven't created any volunteer listings yet. Share an upcoming<br class="mine-empty-break"> event or community project to start recruiting volunteers.</p>
+  </section>
 <% } else { %>
+  <div class="page-header">
+    <h1>My Opportunities</h1>
+  </div>
   <section class="card-grid" aria-label="My opportunities">
     <% opportunities.forEach(function (opp) { %>
       <%- include('../partials/opportunityCard', {
