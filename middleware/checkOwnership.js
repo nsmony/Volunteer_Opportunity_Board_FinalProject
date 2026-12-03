@@ -9,7 +9,7 @@ module.exports = async (req, res, next) => {
     if (rows.length === 0) {
       return next(Object.assign(new Error('Not found'), { status: 404 }));
     }
-    if (rows[0].user_id !== req.session.user.id) {
+    if (rows[0].user_id !== req.user.id) {
       return next(Object.assign(new Error('Forbidden'), { status: 403 }));
     }
     req.opportunity = rows[0];

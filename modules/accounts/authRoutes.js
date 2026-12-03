@@ -5,7 +5,7 @@ const { validateRegister } = require('./authValidation');
 const router = express.Router();
 
 function redirectAuthenticated(req, res, next) {
-  if (req.session && req.session.user) return res.redirect('/opportunities');
+  if (req.user) return res.redirect('/opportunities');
   next();
 }
 

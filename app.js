@@ -3,10 +3,18 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const cookieParser = require('cookie-parser');
 const db = require('./db');
 const errorHandler = require('./middleware/errorHandler');
+const authenticate = require('./middleware/authenticate');
 
 const app = express();
+
+for (const secretName of ['ACCESS_TOKEN_SECRET', 'REFRESH_TOKEN_SECRET']) {
+  if (!process.env[secretName] || Buffer.byteLength(process.env[secretName], 'utf8') < 32) {
+    throw new Error(`${secretName} must be set to at least 32 characters.`);
+  }
+}
 
 // ---- View engine and static files ----
 app.set('view engine', 'ejs');
@@ -17,6 +25,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ---- Reading form data ----
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
 
 // ---- Sessions ----
 if (!process.env.SESSION_SECRET) {
@@ -28,6 +37,7 @@ app.use(session({
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 2 } // 2 hours
 }));
+app.use(authenticate);
 
 // ---- Variables available in EVERY view ----
 // Flash message: set  req.session.flash = 'Saved!'                         (green success)
@@ -35,7 +45,7 @@ app.use(session({
 //            or      req.session.flash = { type: 'info',  message: '...' } (purple notice)
 // then redirect. It shows once on the next page.
 app.use((req, res, next) => {
-  res.locals.user = req.session.user || null;
+  res.locals.user = req.user || null;
   res.locals.currentPath = req.path;
   res.locals.success = null;
   res.locals.info = null;
