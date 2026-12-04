@@ -5,9 +5,9 @@ const db = require('../../db');
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
 const ACCESS_TTL = '15m';
-const REFRESH_TTL = '7d';
+const REFRESH_TTL = '1d';
 const ACCESS_MAX_AGE = 15 * 60 * 1000;
-const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const REFRESH_MAX_AGE = 24 * 60 * 60 * 1000;
 const ISSUER = 'volunteer-opportunity-board';
 const AUDIENCE = 'volunteer-opportunity-board-web';
 

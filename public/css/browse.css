@@ -8,6 +8,20 @@
 .search-bar .btn { align-self: flex-end; height: 42px; }
 
 /* ---- Cards ---- */
+.opp-card { position: relative; cursor: pointer; }
+.opp-card .card-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.opp-card .location-link,
+.opp-card .card-link,
+.opp-card-manage-actions { position: relative; z-index: 1; }
+.opp-card .card-title a:focus-visible::after {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
 .opp-card .card-image { height: 170px; }
 .category-tag {
   position: absolute; top: 12px; left: 12px;

@@ -44,7 +44,7 @@ A full-stack Express, EJS, and MySQL website for browsing, posting, editing, and
 - View, edit, or delete only the opportunities owned by the logged-in user
 - Session-based flash messages and validation feedback
 - Responsive shared navigation, opportunity cards, and an empty state for accounts without posts
-- Custom 404 and error pages
+- Custom 404 and error pages with sanitized error messages
 
 ## Prerequisites
 
@@ -100,7 +100,7 @@ Generate a secret with the command below, and run it three times so `SESSION_SEC
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-The access token expires after 15 minutes; the refresh token expires after 7 days and is rotated and stored as a hash in MySQL. `DB_PORT` is optional because the application defaults to `3306`.
+The access token expires after 15 minutes; the refresh token expires after 1 day and is rotated and stored as a hash in MySQL. `DB_PORT` is optional because the application defaults to `3306`.
 
 ### 3. Set up the database
 
@@ -182,6 +182,14 @@ $env:TEST_BASE_URL = "http://localhost:3001"
 npm run test:web
 ```
 
+The error-handler unit tests run without the website or database:
+
+```powershell
+node --test test/errorHandler.test.js
+```
+
+They verify that valid HTTP error statuses are preserved, internal error details are not shown, invalid statuses become 500 responses, and a plain-text fallback is sent if rendering the error page fails.
+
 ### Manual feature test record
 
 These manual cases cover important workflows beyond the automated smoke tests. Record the actual result after running each case against a local test database. A missing Edit button is not a substitute for checking ownership: try opening the other user's edit URL directly to verify server-side access control.
@@ -252,6 +260,7 @@ public/                        Browser CSS and public assets
 uploads/                       Locally uploaded images
 scripts/createDemoUser.js      Demo account helper
 test/web-smoke.test.js         HTTP smoke tests for the running website
+test/errorHandler.test.js      Unit tests for global error handling
 ```
 
 ## Known Limitations
@@ -264,4 +273,4 @@ test/web-smoke.test.js         HTTP smoke tests for the running website
 - New opportunities require a JPEG or PNG cover image, limited to 2 MB. Existing images may be retained when editing.
 - Opportunities do not support geolocation/map features.
 - The seed script destructive-clears all current seed-managed user, category, and opportunity data.
-- Automated testing is limited to HTTP smoke tests for basic pages, redirects, and login validation. Successful authentication, opportunity creation, editing, and deletion are not covered by automated tests.
+- Automated testing covers HTTP smoke tests, global error-handler behavior, and login validation. Successful authentication, opportunity creation, editing, and deletion are not covered by automated tests.

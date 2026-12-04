@@ -5,8 +5,11 @@ module.exports = (err, req, res, next) => {
 
   if (res.headersSent) return next(err);
 
-  const status = err.status === 400 || err.status === 403 || err.status === 404 ? err.status : 500;
-  const message = status === 500
+  const requestedStatus = Number.isInteger(err.statusCode) ? err.statusCode : err.status;
+  const status = Number.isInteger(requestedStatus) && requestedStatus >= 400 && requestedStatus <= 599
+    ? requestedStatus
+    : 500;
+  const message = status >= 500
     ? 'Something went wrong. Please try again later.'
     : 'Sorry, we could not complete that request.';
 
@@ -22,7 +25,10 @@ module.exports = (err, req, res, next) => {
   };
 
   res.status(status).render('error', locals, (renderErr, html) => {
-    if (renderErr) return res.send('Something went wrong. Please try again later.');
+    if (renderErr) {
+      console.error(renderErr);
+      return res.status(status).type('text').send('Something went wrong. Please try again later.');
+    }
     res.send(html);
   });
 };
